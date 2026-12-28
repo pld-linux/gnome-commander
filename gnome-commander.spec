@@ -7,6 +7,9 @@ License:	GPL v2+
 Group:		X11/Applications
 Source0:	https://download.gnome.org/sources/gnome-commander/2.2/%{name}-%{version}.tar.xz
 # Source0-md5:	64b6ad0a10f7276a6679ce4a2e8fd303
+# cargo vendor-filterer --platform='*-unknown-linux-*' --tier=2
+Source1:	%{name}-vendor-%{version}.tar.xz
+# Source1-md5:	3e77d1f9322eed6a551e80757ab35324
 URL:		https://gcmd.github.io/
 BuildRequires:	AppStream
 BuildRequires:	cargo
@@ -47,12 +50,24 @@ Zapewnia wykonanie wszystkich typowych operacji na plikach, a także
 kilka dodatkowych jak np. klienta FTP.
 
 %prep
-%setup -q
+%setup -q -a1
 
 %{__sed} -i -e '1s,/usr/bin/env python3,%{__python3},' plugins/{archives,document-metadata,image-metadata,menu-scripts,multimedia-metadata}.py
 
 # not executable, just classes to import - drop shebang
 %{__sed} -i -e '1d' plugins/plugin_helper.py
+
+# use offline registry
+CARGO_HOME="$(pwd)/.cargo"
+
+mkdir -p "$CARGO_HOME"
+cat >$CARGO_HOME/config.toml <<EOF
+[source.crates-io]
+replace-with = 'vendored-sources'
+
+[source.vendored-sources]
+directory = '$PWD/vendor'
+EOF
 
 %build
 %meson
