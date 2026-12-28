@@ -1,0 +1,19 @@
+--- gnome-commander-2.2.5/gnome-commander/meson.build.orig	2026-12-25 12:22:43.000000000 +0100
++++ gnome-commander-2.2.5/gnome-commander/meson.build	2026-12-28 21:48:07.742411138 +0100
+@@ -8,6 +8,7 @@ rpath = get_option('prefix') / get_optio
+ 
+ cargo_options = [
+   '--manifest-path', meson.project_source_root() / 'Cargo.toml',
++  '--target', 'x86_64-unknown-linux-gnux32',
+   '--target-dir', meson.project_build_root() / 'gnome-commander',
+ ]
+ 
+@@ -44,7 +45,7 @@ commander = custom_target(
+     cargo_env,
+     cargo, 'build', cargo_options,
+     '&&',
+-    'cp', 'gnome-commander' / rust_target / meson.project_name(), '@OUTPUT@',
++    'cp', 'gnome-commander' / 'x86_64-unknown-linux-gnux32' / rust_target / meson.project_name(), '@OUTPUT@',
+   ]
+ )
+ 

@@ -10,6 +10,7 @@ Source0:	https://download.gnome.org/sources/gnome-commander/2.2/%{name}-%{versio
 # cargo vendor-filterer --platform='*-unknown-linux-*' --tier=2
 Source1:	%{name}-vendor-%{version}.tar.xz
 # Source1-md5:	3e77d1f9322eed6a551e80757ab35324
+Patch0:		%{name}-x32.patch
 URL:		https://gcmd.github.io/
 BuildRequires:	AppStream
 BuildRequires:	cargo
@@ -51,6 +52,7 @@ kilka dodatkowych jak np. klienta FTP.
 
 %prep
 %setup -q -a1
+%patch -P0 -p1
 
 %{__sed} -i -e '1s,/usr/bin/env python3,%{__python3},' plugins/{archives,document-metadata,image-metadata,menu-scripts,multimedia-metadata}.py
 
@@ -70,6 +72,9 @@ directory = '$PWD/vendor'
 EOF
 
 %build
+%ifarch x32
+export PKG_CONFIG_ALLOW_CROSS=1
+%endif
 %meson
 
 %meson_build
@@ -77,6 +82,9 @@ EOF
 %install
 rm -rf $RPM_BUILD_ROOT
 
+%ifarch x32
+export PKG_CONFIG_ALLOW_CROSS=1
+%endif
 %meson_install
 
 %find_lang %{name} --with-gnome
