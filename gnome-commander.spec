@@ -1,40 +1,38 @@
 Summary:	A GNOME filemanager similar to the Midnight Commander
 Summary(pl.UTF-8):	Zarządca plików dla środowiska GNOME w stylu Midnight Commandera
 Name:		gnome-commander
-Version:	1.18.6
-Release:	2
+Version:	2.2.5
+Release:	1
 License:	GPL v2+
 Group:		X11/Applications
-Source0:	https://download.gnome.org/sources/gnome-commander/1.18/%{name}-%{version}.tar.xz
-# Source0-md5:	4656be38c70f1deed391601d9c2b5626
-Patch1:		%{name}-gsf.patch
+Source0:	https://download.gnome.org/sources/gnome-commander/2.2/%{name}-%{version}.tar.xz
+# Source0-md5:	64b6ad0a10f7276a6679ce4a2e8fd303
 URL:		https://gcmd.github.io/
+BuildRequires:	AppStream
+BuildRequires:	cargo
 BuildRequires:	docbook-dtd412-xml
-BuildRequires:	exiv2-devel >= 0.14
-BuildRequires:	flex >= 2.6.0
+BuildRequires:	docbook-dtd45-xml
 BuildRequires:	gettext-tools >= 0.19.7
-BuildRequires:	glib2-devel >= 1:2.70.0
-BuildRequires:	gtk+3-devel >= 3.24.0
-BuildRequires:	libgsf-devel >= 1.14.26
-BuildRequires:	libsmbclient-devel
-BuildRequires:	libstdc++-devel >= 6:4.7
+# tested but not used
+#BuildRequires:	gi-docgen
+BuildRequires:	glib2-devel >= 1:2.80
+BuildRequires:	gtk4-devel >= 4.14
 BuildRequires:	meson >= 0.59
 BuildRequires:	ninja >= 1.5
 BuildRequires:	pkgconfig
-BuildRequires:	poppler-glib-devel >= 0.18
+BuildRequires:	rpm-pythonprov
 BuildRequires:	rpmbuild(macros) >= 2.042
-BuildRequires:	taglib-devel >= 1.4
+BuildRequires:	rust >= 1.92
 BuildRequires:	tar >= 1:1.22
+BuildRequires:	vte-gtk4-devel >= 0.76
 BuildRequires:	xz
 BuildRequires:	yelp-tools
 Requires(post,postun):	/sbin/ldconfig
 Requires(post,postun):	glib2 >= 1:2.70.0
-Requires:	exiv2-libs >= 0.14
-Requires:	glib2 >= 1:2.70.0
-Requires:	gtk+3 >= 3.24.0
-Requires:	libgsf >= 1.14.26
-Requires:	poppler-glib >= 0.18
-Requires:	taglib >= 1.4
+Requires:	glib2 >= 1:2.80
+Requires:	gtk4 >= 4.14
+# TODO
+#Suggests:	python3-exifread
 BuildRoot:	%{tmpdir}/%{name}-%{version}-root-%(id -u -n)
 
 %description
@@ -50,16 +48,14 @@ kilka dodatkowych jak np. klienta FTP.
 
 %prep
 %setup -q
-%patch -P1 -p1
+
+%{__sed} -i -e '1s,/usr/bin/env python3,%{__python3},' plugins/{archives,document-metadata,image-metadata,menu-scripts,multimedia-metadata}.py
+
+# not executable, just classes to import - drop shebang
+%{__sed} -i -e '1d' plugins/plugin_helper.py
 
 %build
-%meson \
-	-Dexiv2=enabled \
-	-Dlibgsf=enabled \
-	-Dpoppler=enabled \
-	-Dsamba=enabled \
-	-Dtaglib=enabled \
-	-Dtests=disabled
+%meson
 
 %meson_build
 
@@ -81,22 +77,18 @@ rm -rf $RPM_BUILD_ROOT
 
 %files -f %{name}.lang
 %defattr(644,root,root,755)
-%doc AUTHORS BUGS MAINTAINERS NEWS README.md TODO
-%attr(755,root,root) %{_bindir}/gcmd-block
+%doc AUTHORS BUGS MAINTAINERS NEWS README.md
 %attr(755,root,root) %{_bindir}/gnome-commander
-%dir %{_libdir}/%{name}
-%dir %{_libdir}/%{name}/plugins
-%attr(755,root,root) %{_libdir}/%{name}/plugins/libfilerollerplugin.so
-%{_libdir}/%{name}/plugins/file-roller*.xpm
-%attr(755,root,root) %{_libdir}/%{name}/plugins/libtestplugin.so
-%{_libdir}/%{name}/plugins/test-plugin.xpm
-%{_datadir}/%{name}
+%dir %{_datadir}/gnome-commander
+%dir %{_datadir}/gnome-commander/plugins
 %{_datadir}/glib-2.0/schemas/org.gnome.gnome-commander.enums.xml
 %{_datadir}/glib-2.0/schemas/org.gnome.gnome-commander.gschema.xml
-%{_datadir}/metainfo/org.gnome.gnome-commander.appdata.xml
+%{_datadir}/gnome-commander/plugins/plugin_helper.py
+%attr(755,root,root) %{_datadir}/gnome-commander/plugins/archives.py
+%attr(755,root,root) %{_datadir}/gnome-commander/plugins/document-metadata.py
+%attr(755,root,root) %{_datadir}/gnome-commander/plugins/image-metadata.py
+%attr(755,root,root) %{_datadir}/gnome-commander/plugins/multimedia-metadata.py
+%{_datadir}/metainfo/org.gnome.gnome-commander.metainfo.xml
 %{_desktopdir}/org.gnome.gnome-commander.desktop
 %{_iconsdir}/hicolor/scalable/apps/gnome-commander.svg
-%{_iconsdir}/hicolor/scalable/apps/gnome-commander-internal-viewer.svg
-%{_iconsdir}/hicolor/scalable/apps/gnome-commander-symbolic.svg
-%{_pixmapsdir}/gnome-commander
 %{_mandir}/man1/gnome-commander.1*
