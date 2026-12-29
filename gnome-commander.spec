@@ -2,7 +2,7 @@ Summary:	A GNOME filemanager similar to the Midnight Commander
 Summary(pl.UTF-8):	Zarządca plików dla środowiska GNOME w stylu Midnight Commandera
 Name:		gnome-commander
 Version:	2.2.5
-Release:	1
+Release:	2
 License:	GPL v2+
 Group:		X11/Applications
 Source0:	https://download.gnome.org/sources/gnome-commander/2.2/%{name}-%{version}.tar.xz
@@ -52,7 +52,9 @@ kilka dodatkowych jak np. klienta FTP.
 
 %prep
 %setup -q -a1
+%ifarch x32
 %patch -P0 -p1
+%endif
 
 %{__sed} -i -e '1s,/usr/bin/env python3,%{__python3},' plugins/{archives,document-metadata,image-metadata,menu-scripts,multimedia-metadata}.py
 
